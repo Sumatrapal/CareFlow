@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import {
   ArrowLeft,
   Eye,
@@ -32,8 +33,14 @@ const roles = [
 ]
 
 function RegisterPage() {
+  const navigate = useNavigate()
+
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -54,20 +61,51 @@ function RegisterPage() {
     }))
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
+    setError('')
+    setSuccess('')
+
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match.')
+      setError('Passwords do not match.')
       return
     }
 
     if (!formData.agree) {
-      alert('Please accept the terms and privacy policy.')
+      setError('Please accept the terms and privacy policy.')
       return
     }
 
-    console.log('Registration submitted:', formData)
+    try {
+      setLoading(true)
+
+      const response = await axios.post(
+        'http://localhost:5000/api/auth/register',
+        {
+          name: `${formData.firstName} ${formData.lastName}`.trim(),
+          email: formData.email,
+          password: formData.password,
+          role: formData.role,
+        }
+      )
+
+      setSuccess('Account created successfully! Redirecting to login...')
+
+      console.log('Registration successful:', response.data)
+
+      setTimeout(() => {
+        navigate('/login')
+      }, 1200)
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        'Something went wrong. Please try again.'
+
+      setError(message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -374,12 +412,27 @@ function RegisterPage() {
 
               </label>
 
+              {/* Error Message */}
+              {error && (
+                <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+
+              {/* Success Message */}
+              {success && (
+                <div className="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                  {success}
+                </div>
+              )}
+
               {/* Submit */}
               <button
                 type="submit"
-                className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#7F1D2D] px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#7F1D2D]/15 transition hover:bg-[#5F1725] focus:outline-none focus:ring-4 focus:ring-[#7F1D2D]/20"
+                disabled={loading}
+                className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#7F1D2D] px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#7F1D2D]/15 transition hover:bg-[#5F1725] focus:outline-none focus:ring-4 focus:ring-[#7F1D2D]/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Create account
+                {loading ? 'Creating account...' : 'Create account'}
               </button>
 
             </form>
