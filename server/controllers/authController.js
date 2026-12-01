@@ -6,8 +6,9 @@ const User = require("../models/User");
 // REGISTER USER
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role, phone } = req.body;
+    const { name, email, password, phone } = req.body;
 
+    // Validate required fields
     if (!name || !email || !password) {
       return res.status(400).json({
         message: "Name, email and password are required",
@@ -28,11 +29,12 @@ const registerUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Public registration always creates a patient account
     const user = await User.create({
-      name,
+      name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      role: role || "patient",
+      role: "patient",
       phone,
     });
 
@@ -58,6 +60,7 @@ const registerUser = async (req, res) => {
         phone: user.phone,
       },
     });
+
   } catch (error) {
     console.error("Registration error:", error);
 
@@ -66,6 +69,7 @@ const registerUser = async (req, res) => {
     });
   }
 };
+
 
 // LOGIN USER
 const loginUser = async (req, res) => {

@@ -9,8 +9,31 @@ import {
 } from 'lucide-react'
 
 import DashboardLayout from '../layouts/DashboardLayout'
+import { useEffect, useState } from 'react'
+import API from '../api/axios'
 
 function DoctorDashboard() {
+  const [doctor, setDoctor] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const fetchDoctorProfile = async () => {
+      try {
+        const response = await API.get('/protected/doctor/me')
+        setDoctor(response.data.doctor)
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          'Unable to load doctor profile.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchDoctorProfile()
+  }, [])
   return (
     <DashboardLayout role="doctor">
 
@@ -22,12 +45,16 @@ function DoctorDashboard() {
         </p>
 
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#241A1C]">
-          Good morning, Dr. Ananya
+          Good morning, {doctor?.name || 'Doctor'}
         </h2>
 
         <p className="mt-2 text-sm text-[#756A6C]">
-          Here's an overview of your practice today.
-        </p>
+  {loading
+    ? 'Loading your profile...'
+    : error
+      ? error
+      : `${doctor?.doctorProfile?.specialization || 'Doctor'} · ${doctor?.doctorProfile?.qualification || ''}`}
+</p>
 
       </div>
 

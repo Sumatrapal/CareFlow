@@ -1,7 +1,9 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
+    // Basic user information
     name: {
       type: String,
       required: true,
@@ -22,15 +24,39 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
     },
 
+    phone: {
+      type: String,
+      trim: true,
+    },
+
+    // User role
     role: {
       type: String,
       enum: ["patient", "doctor", "admin"],
       default: "patient",
     },
 
-    phone: {
-      type: String,
-      trim: true,
+    // Additional information for doctors
+    doctorProfile: {
+      specialization: {
+        type: String,
+        trim: true,
+      },
+
+      qualification: {
+        type: String,
+        trim: true,
+      },
+
+      experienceYears: {
+        type: Number,
+        min: 0,
+      },
+
+      licenseNumber: {
+        type: String,
+        trim: true,
+      },
     },
   },
   {

@@ -16,21 +16,44 @@ import {
 } from 'lucide-react'
 
 import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 
 function DashboardLayout({ children, role = 'patient' }) {
   const navigate = useNavigate()
 
+  // Get logged-in user information
+  const [currentUser] = useState(() => {
+    const storedUser =
+      localStorage.getItem('user') ||
+      sessionStorage.getItem('user')
+
+    try {
+      return storedUser ? JSON.parse(storedUser) : null
+    } catch {
+      return null
+    }
+  })
+
+  // Dynamic user information
+  const userName = currentUser?.name || 'User'
+
+  // Generate initials automatically
+  const userInitials = userName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase() || 'U'
+
   // Logout functionality
   const handleLogout = () => {
-    // Clear login information from Local Storage
     localStorage.removeItem('token')
     localStorage.removeItem('user')
 
-    // Clear login information from Session Storage
     sessionStorage.removeItem('token')
     sessionStorage.removeItem('user')
 
-    // Redirect to login page
     navigate('/login', { replace: true })
   }
 
@@ -184,19 +207,19 @@ function DashboardLayout({ children, role = 'patient' }) {
 
         </nav>
 
-        {/* User */}
+        {/* Dynamic User Profile */}
         <div className="border-t border-[#E7DDD3] p-4">
 
           <div className="flex items-center gap-3 rounded-xl bg-[#FBF7F2] p-3">
 
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E2E5] text-xs font-bold text-[#7F1D2D]">
-              SP
+              {userInitials}
             </div>
 
             <div className="min-w-0 flex-1">
 
               <p className="truncate text-sm font-semibold text-[#241A1C]">
-                Sumatra Pal
+                {userName}
               </p>
 
               <p className="truncate text-xs capitalize text-[#8E8080]">
@@ -261,9 +284,9 @@ function DashboardLayout({ children, role = 'patient' }) {
               <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#A83246]" />
             </button>
 
-            {/* Avatar */}
+            {/* Dynamic Avatar */}
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1E2E5] text-xs font-bold text-[#7F1D2D]">
-              SP
+              {userInitials}
             </div>
 
           </div>

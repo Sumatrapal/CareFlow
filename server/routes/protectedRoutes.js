@@ -1,4 +1,4 @@
-
+const { getMyProfile } = require("../controllers/userController");
 const express = require("express");
 
 const {
@@ -7,6 +7,9 @@ const {
 } = require("../middleware/authMiddleware");
 
 const router = express.Router();
+const {
+  getMyDoctorProfile,
+} = require("../controllers/userController");
 
 // Check whether the user is authenticated
 router.get("/profile", authenticateUser, (req, res) => {
@@ -15,6 +18,14 @@ router.get("/profile", authenticateUser, (req, res) => {
     user: req.user,
   });
 });
+
+// Get the currently logged-in user's profile
+router.get(
+  "/me",
+  authenticateUser,
+  authorizeRoles("patient"),
+  getMyProfile
+);
 
 // Patient-only route
 router.get(
@@ -54,5 +65,11 @@ router.get(
     });
   }
 );
-
+// Get the currently logged-in doctor's profile
+router.get(
+  "/doctor/me",
+  authenticateUser,
+  authorizeRoles("doctor"),
+  getMyDoctorProfile
+);
 module.exports = router;

@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from 'react'
+
 import {
   CalendarDays,
   Clock3,
@@ -7,8 +10,35 @@ import {
 } from 'lucide-react'
 
 import DashboardLayout from '../layouts/DashboardLayout'
+import API from '../api/axios'
 
 function PatientDashboard() {
+  const [patient, setPatient] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Fetch logged-in patient's profile
+  useEffect(() => {
+    const fetchPatientProfile = async () => {
+      try {
+        const response = await API.get('/protected/me')
+
+        setPatient(response.data.user)
+      } catch (error) {
+        console.error('Profile fetch error:', error)
+
+        setError(
+          error.response?.data?.message ||
+          'Unable to load your profile.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPatientProfile()
+  }, [])
+
   return (
     <DashboardLayout role="patient">
 
@@ -20,12 +50,28 @@ function PatientDashboard() {
         </p>
 
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#241A1C]">
-          Good morning, Sumatra
+          {loading
+            ? 'Loading your profile...'
+            : error
+              ? 'Welcome to CareFlow'
+              : `Good morning, ${patient?.name || 'Patient'}`}
         </h2>
 
         <p className="mt-2 text-sm text-[#756A6C]">
           Here's what's happening with your healthcare today.
         </p>
+
+        {!loading && !error && patient && (
+          <p className="mt-2 text-xs text-[#8E8080]">
+            {patient.email}
+          </p>
+        )}
+
+        {error && (
+          <p className="mt-2 text-sm text-red-600">
+            {error}
+          </p>
+        )}
 
       </div>
 
