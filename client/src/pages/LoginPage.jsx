@@ -7,11 +7,14 @@ import {
   ArrowLeft,
   ShieldCheck,
 } from 'lucide-react'
+import axios from 'axios'
 
 function LoginPage() {
   const navigate = useNavigate()
 
   const [showPassword, setShowPassword] = useState(false)
+const [loading, setLoading] = useState(false)
+const [error, setError] = useState('')
 
   const [formData, setFormData] = useState({
     email: '',
@@ -28,12 +31,66 @@ function LoginPage() {
     }))
   }
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
+  
+const handleSubmit = async (event) => {
+  event.preventDefault()
 
-    // Authentication will be connected to the backend later.
-    console.log('Login submitted:', formData)
+  setError('')
+  setLoading(true)
+
+  try {
+    const response = await axios.post(
+      'http://localhost:5000/api/auth/login',
+      {
+        email: formData.email,
+        password: formData.password,
+      }
+    )
+
+    const { token, user } = response.data
+
+    // Clear any previous login information
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('user')
+
+    // Remember me: persistent storage or session storage
+    const storage = formData.remember
+      ? localStorage
+      : sessionStorage
+
+    storage.setItem('token', token)
+    storage.setItem('user', JSON.stringify(user))
+
+    // Redirect according to user role
+    const dashboardRoutes = {
+      patient: '/patient/dashboard',
+      doctor: '/doctor/dashboard',
+      admin: '/admin/dashboard',
+    }
+
+    const dashboard = dashboardRoutes[user.role]
+
+    if (!dashboard) {
+      throw new Error('Invalid user role')
+    }
+
+    navigate(dashboard)
+
+  } catch (error) {
+    console.error('Login error:', error)
+
+    setError(
+      error.response?.data?.message ||
+      error.message ||
+      'Unable to login. Please try again.'
+    )
+  } finally {
+    setLoading(false)
   }
+}
+
 
   return (
     <div className="min-h-screen bg-[#F7F3ED]">
@@ -198,14 +255,19 @@ function LoginPage() {
                 </label>
 
               </div>
-
+{error && (
+  <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    {error}
+  </div>
+)}
               {/* Submit */}
-              <button
-                type="submit"
-                className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#7F1D2D] px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#7F1D2D]/15 transition hover:bg-[#5F1725] focus:outline-none focus:ring-4 focus:ring-[#7F1D2D]/20"
-              >
-                Sign in
-              </button>
+             <button
+  type="submit"
+  disabled={loading}
+  className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#7F1D2D] px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#7F1D2D]/15 transition hover:bg-[#5F1725] focus:outline-none focus:ring-4 focus:ring-[#7F1D2D]/20 disabled:cursor-not-allowed disabled:opacity-70"
+>
+  {loading ? 'Signing in...' : 'Sign in'}
+</button>
 
             </form>
 

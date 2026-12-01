@@ -1,38 +1,48 @@
+
 import { Routes, Route } from 'react-router-dom'
 
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+
 import PatientDashboard from './pages/PatientDashboard'
 import DoctorDashboard from './pages/DoctorDashboard'
 import AdminDashboard from './pages/AdminDashboard'
+
+import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
   return (
     <Routes>
 
-      {/* Public */}
+      {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* Patient */}
-      <Route
-        path="/patient/dashboard"
-        element={<PatientDashboard />}
-      />
+      {/* Patient Protected Route */}
+      <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
+        <Route
+          path="/patient/dashboard"
+          element={<PatientDashboard />}
+        />
+      </Route>
 
-      {/* Doctor */}
-      <Route
-        path="/doctor/dashboard"
-        element={<DoctorDashboard />}
-      />
+      {/* Doctor Protected Route */}
+      <Route element={<ProtectedRoute allowedRoles={['doctor']} />}>
+        <Route
+          path="/doctor/dashboard"
+          element={<DoctorDashboard />}
+        />
+      </Route>
 
-      {/* Admin */}
-      <Route
-        path="/admin/dashboard"
-        element={<AdminDashboard />}
-      />
+      {/* Admin Protected Route */}
+      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+        <Route
+          path="/admin/dashboard"
+          element={<AdminDashboard />}
+        />
+      </Route>
 
     </Routes>
   )

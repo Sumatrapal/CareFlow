@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   CalendarDays,
@@ -14,7 +15,25 @@ import {
   Search,
 } from 'lucide-react'
 
+import { useNavigate } from 'react-router-dom'
+
 function DashboardLayout({ children, role = 'patient' }) {
+  const navigate = useNavigate()
+
+  // Logout functionality
+  const handleLogout = () => {
+    // Clear login information from Local Storage
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+
+    // Clear login information from Session Storage
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('user')
+
+    // Redirect to login page
+    navigate('/login', { replace: true })
+  }
+
   const navigation = {
     patient: [
       {
@@ -186,9 +205,12 @@ function DashboardLayout({ children, role = 'patient' }) {
 
             </div>
 
+            {/* Logout Button */}
             <button
+              onClick={handleLogout}
               className="text-[#9A8D8D] transition hover:text-[#7F1D2D]"
               title="Log out"
+              aria-label="Log out"
             >
               <LogOut size={17} />
             </button>
