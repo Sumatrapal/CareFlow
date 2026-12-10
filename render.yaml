@@ -5,7 +5,7 @@ services:
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: MONGODB_URI
         sync: false
@@ -13,3 +13,5 @@ services:
         generateValue: true
       - key: CLIENT_URL
         sync: false
+      - key: NODE_ENV
+        value: production

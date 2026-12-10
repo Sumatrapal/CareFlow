@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const protectedRoutes = require("./routes/protectedRoutes");
@@ -23,7 +24,7 @@ if (missingEnvironmentVariables.length > 0) {
 
 const app = express();
 
-let databaseReady;
+let databaseReady = Promise.resolve();
 
 if (require.main !== module) {
   databaseReady = connectDB();
@@ -38,7 +39,7 @@ if (require.main !== module) {
 }
 
 // Middleware
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://127.0.0.1:5173")
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://127.0.0.1:5173,https://client-seven-eta-it3jwbp7bh.vercel.app")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -51,6 +52,20 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json({ limit: "1mb" }));
+
+app.get("/health", async (req, res) => {
+  try {
+    await databaseReady;
+  } catch (error) {
+    return res.status(503).json({ status: "unready" });
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: "unready" });
+  }
+
+  return res.status(200).json({ status: "ready" });
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -84,9 +99,10 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 5000;
 
 if (require.main === module) {
-  connectDB()
+  databaseReady = connectDB();
+  databaseReady
     .then(() => {
-      app.listen(PORT, () => {
+      app.listen(PORT, "0.0.0.0", () => {
         console.log(`CareFlow server running on port ${PORT}`);
       });
     })

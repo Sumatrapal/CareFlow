@@ -126,7 +126,8 @@ Frontend deployment:
 
 Backend deployment:
 
-- Vercel production: https://careflow-api-bice.vercel.app
+- Render target: configure `server` as a Node Web Service; use `npm start`
+- Legacy Vercel backend: https://careflow-api-bice.vercel.app (kept until Render verification)
 
 GitHub is the source for both Vercel projects. Production environment variables are stored in Vercel, not in the repository.
 
