@@ -1,36 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import API from '../api/axios'
 import {
   ArrowLeft,
   Eye,
   EyeOff,
   HeartPulse,
-  UserRound,
-  Stethoscope,
   ShieldCheck,
 } from 'lucide-react'
-
-const roles = [
-  {
-    id: 'patient',
-    title: 'Patient',
-    description: 'Book appointments and manage your care',
-    icon: UserRound,
-  },
-  {
-    id: 'doctor',
-    title: 'Doctor',
-    description: 'Manage patients and appointments',
-    icon: Stethoscope,
-  },
-  {
-    id: 'admin',
-    title: 'Admin',
-    description: 'Manage the healthcare platform',
-    icon: ShieldCheck,
-  },
-]
 
 function RegisterPage() {
   const navigate = useNavigate()
@@ -48,7 +25,6 @@ function RegisterPage() {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'patient',
     agree: false,
   })
 
@@ -80,13 +56,12 @@ function RegisterPage() {
     try {
       setLoading(true)
 
-      const response = await axios.post(
-        'http://localhost:5000/api/auth/register',
+      const response = await API.post(
+        '/auth/register',
         {
           name: `${formData.firstName} ${formData.lastName}`.trim(),
           email: formData.email,
           password: formData.password,
-          role: formData.role,
         }
       )
 
@@ -172,64 +147,8 @@ function RegisterPage() {
 
             <form onSubmit={handleSubmit}>
 
-              {/* Role */}
-              <div>
-
-                <label className="mb-3 block text-sm font-semibold text-[#3A2C2F]">
-                  I am registering as
-                </label>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-
-                  {roles.map((role) => {
-                    const Icon = role.icon
-                    const selected = formData.role === role.id
-
-                    return (
-                      <button
-                        key={role.id}
-                        type="button"
-                        onClick={() =>
-                          setFormData((previous) => ({
-                            ...previous,
-                            role: role.id,
-                          }))
-                        }
-                        className={`rounded-xl border p-4 text-left transition ${
-                          selected
-                            ? 'border-[#7F1D2D] bg-[#F8EDEF] ring-2 ring-[#7F1D2D]/10'
-                            : 'border-[#DCCFC7] bg-white hover:border-[#BFAAA5] hover:bg-[#FBF7F2]'
-                        }`}
-                      >
-
-                        <div
-                          className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                            selected
-                              ? 'bg-[#7F1D2D] text-white'
-                              : 'bg-[#F1E2E5] text-[#7F1D2D]'
-                          }`}
-                        >
-                          <Icon size={18} />
-                        </div>
-
-                        <p className="mt-3 text-sm font-semibold text-[#241A1C]">
-                          {role.title}
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-[#756A6C]">
-                          {role.description}
-                        </p>
-
-                      </button>
-                    )
-                  })}
-
-                </div>
-
-              </div>
-
               {/* Name */}
-              <div className="mt-7 grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
 
                 <div>
                   <label

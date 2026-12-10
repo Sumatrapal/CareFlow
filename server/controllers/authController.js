@@ -15,6 +15,10 @@ const registerUser = async (req, res) => {
       });
     }
 
+    if (String(password).length < 8) {
+      return res.status(400).json({ message: "Password must contain at least 8 characters." });
+    }
+
     const normalizedEmail = email.toLowerCase().trim();
 
     const existingUser = await User.findOne({

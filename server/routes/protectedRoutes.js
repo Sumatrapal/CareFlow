@@ -10,6 +10,9 @@ const router = express.Router();
 const {
   getMyDoctorProfile,
 } = require("../controllers/userController");
+const {
+  updateMyProfile,
+} = require("../controllers/userController");
 
 // Check whether the user is authenticated
 router.get("/profile", authenticateUser, (req, res) => {
@@ -25,6 +28,13 @@ router.get(
   authenticateUser,
   authorizeRoles("patient"),
   getMyProfile
+);
+
+router.patch(
+  "/me",
+  authenticateUser,
+  authorizeRoles("patient"),
+  updateMyProfile
 );
 
 // Patient-only route

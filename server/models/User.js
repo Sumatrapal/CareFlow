@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
       trim: true,
+      maxlength: 30,
     },
 
     // User role

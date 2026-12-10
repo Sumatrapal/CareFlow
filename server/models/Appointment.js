@@ -63,6 +63,11 @@ appointmentSchema.index({
   scheduledAt: 1,
 });
 
+appointmentSchema.index(
+  { doctor: 1, scheduledAt: 1, status: 1 },
+  { name: "doctor_schedule_status" }
+);
+
 module.exports = mongoose.model(
   "Appointment",
   appointmentSchema

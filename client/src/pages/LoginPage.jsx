@@ -7,7 +7,7 @@ import {
   ArrowLeft,
   ShieldCheck,
 } from 'lucide-react'
-import axios from 'axios'
+import API from '../api/axios'
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -39,8 +39,8 @@ const handleSubmit = async (event) => {
   setLoading(true)
 
   try {
-    const response = await axios.post(
-      'http://localhost:5000/api/auth/login',
+    const response = await API.post(
+      '/auth/login',
       {
         email: formData.email,
         password: formData.password,
