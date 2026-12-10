@@ -69,7 +69,7 @@ Server:
 
 Client:
 
-- `VITE_API_URL`: public API base URL ending in `/api`
+- `VITE_API_URL`: optional local API base URL ending in `/api`; production builds use the same-origin `/api` path
 
 Never commit `.env` files or credentials.
 
@@ -106,33 +106,36 @@ All protected routes require `Authorization: Bearer <JWT>`.
 
 ## Production
 
-The repository includes `render.yaml` for Render and `client/vercel.json` for Vercel SPA routing.
+The repository includes a root `vercel.json` for Vercel Services, with `client/` and `server/` as the frontend and backend service roots. `client/vercel.json` and `server/vercel.json` remain as rollback configurations for separately rooted Vercel projects; the Services project must use the repository root.
 
-Set `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` on the backend provider. Set `VITE_API_URL` on the frontend provider.
+Configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` as server-side environment variables in Vercel. `CLIENT_URL` must match the production origin serving both services. The frontend calls the backend at same-origin `/api`; no production `VITE_API_URL` is needed.
 
 ## Validation status
 
 - Frontend production build: passing
 - Frontend ESLint: passing
 - Backend JavaScript syntax: passing
-- MongoDB Atlas runtime connection: passing after configuring Node to use the Windows DNS resolver
-- Database integration suite: passing for patient/doctor/admin login, doctor 403 behavior, doctor discovery, booking, concurrent overlap protection, status transitions, cancellation, and admin APIs
-- Local frontend health: passing
-- Live deployment: pending provider account authorization
+- MongoDB Atlas runtime connection: was verified in a prior session; not retested for this local-only change
+- Database integration suite: passed in a prior session; not rerun because it writes synthetic records to the existing database
+- Mongo connection cache retry/reuse: passing with mocked Mongoose connection tests
+- Health endpoint without database: passing with a mocked failing database connector
+- Frontend production bundle uses same-origin `/api` and excludes localhost API fallback
+- Vercel Services configuration: JSON and local route-mapping checks pass; Vercel CLI validation could not resolve the existing project in its current scope
+- Vercel Services deployment and live verification: not performed
 
 Frontend deployment:
 
-- Vercel production: https://client-seven-eta-it3jwbp7bh.vercel.app
+- Existing separate Vercel project: https://client-seven-eta-it3jwbp7bh.vercel.app
 
 Backend deployment:
 
-- Render target: configure `server` as a Node Web Service; use `npm start`
-- Legacy Vercel backend: https://careflow-api-bice.vercel.app (kept until Render verification)
+- Existing separate Vercel project: https://careflow-api-bice.vercel.app
+- The Services configuration in this repository has not been deployed; existing projects are retained as rollback options.
 
 GitHub is the source for both Vercel projects. Production environment variables are stored in Vercel, not in the repository.
 
 ## Known limitations
 
-- External deployment requires provider account authorization and credentials.
+- Production API access still requires correct Vercel environment configuration and MongoDB Atlas network access.
 - Password reset is not implemented.
 - Medical records remain outside the current operational scope.
