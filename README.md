@@ -2,43 +2,51 @@
 
 CareFlow is a full-stack healthcare management platform for patients, doctors, and administrators.
 
-## Main features
+**Live Demo:** https://careflow-one-gamma.vercel.app/  
+**GitHub Repository:** https://github.com/Sumatrapal/CareFlow
+
+## Main Features
 
 - Patient registration, login, profile access, doctor discovery, and appointment management
 - Doctor login and appointment confirmation, rejection, completion, and cancellation
 - Admin account management, system statistics, users, doctors, and appointment monitoring
 - JWT authentication and role-based authorization
 - MongoDB-backed users and appointments
-- Scheduling overlap checks inside MongoDB transactions
+- Appointment scheduling and overlap checks
 - Responsive cream-and-burgundy React interface
 
 ## Technology
 
-- Frontend: React, Vite, React Router, Axios, Tailwind CSS, Recharts, Lucide React
-- Backend: Node.js, Express
-- Database: MongoDB Atlas, Mongoose
-- Authentication: JWT and bcrypt
+- **Frontend:** React, Vite, React Router, Axios, Tailwind CSS, Recharts, Lucide React
+- **Backend:** Node.js, Express
+- **Database:** MongoDB Atlas, Mongoose
+- **Authentication:** JWT and bcrypt
 
-## Project structure
+## Project Structure
 
 ```text
 client/
-  src/pages/
-  src/layouts/
-  src/components/
-  src/api/
+  src/
+    pages/
+    layouts/
+    components/
+    api/
+
 server/
   controllers/
   middleware/
   models/
   routes/
   scripts/
-render.yaml
+
+vercel.json
 ```
 
-## Local setup
+## Local Setup
 
 Requirements: Node.js 20+, npm, and MongoDB Atlas access.
+
+### 1. Start the backend
 
 ```powershell
 cd server
@@ -47,7 +55,11 @@ copy .env.example .env
 npm start
 ```
 
-In another terminal:
+Configure the server environment variables in `server/.env`.
+
+### 2. Start the frontend
+
+Open another terminal:
 
 ```powershell
 cd client
@@ -58,24 +70,26 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-## Environment variables
+## Environment Variables
 
-Server:
+### Server
 
 - `PORT`: API port (default `5000`)
 - `MONGODB_URI`: MongoDB Atlas connection string
-- `JWT_SECRET`: long random signing secret
-- `CLIENT_URL`: comma-separated frontend origins
+- `JWT_SECRET`: Long, random signing secret
+- `CLIENT_URL`: Comma-separated frontend origins
 
-Client:
+### Client
 
-- `VITE_API_URL`: optional local API base URL ending in `/api`; production builds use the same-origin `/api` path
+- `VITE_API_URL`: Optional local API base URL ending in `/api`. Production builds use the same-origin `/api` path.
 
 Never commit `.env` files or credentials.
 
-## Authentication and roles
+## Authentication and Roles
 
-Public registration always creates a patient account. Doctor and administrator accounts must be created through an administrator or the protected setup script.
+Public registration creates patient accounts.
+
+Doctor and administrator accounts must be created through an administrator or the protected setup script.
 
 Create an administrator locally:
 
@@ -84,58 +98,80 @@ cd server
 node scripts/createAdmin.js
 ```
 
-## API overview
+## API Overview
 
-- `POST /api/auth/register`: public patient registration
-- `POST /api/auth/login`: login for any account role
-- `GET/PATCH /api/protected/me`: patient profile
-- `GET /api/doctors`: searchable/paginated doctors
-- `GET /api/doctors/:id`: doctor profile
-- `PATCH /api/doctors/profile`: doctor profile update
-- `POST /api/appointments`: patient booking
-- `GET /api/appointments/my`: patient appointments
-- `GET /api/appointments/doctor`: doctor appointments
-- `GET /api/appointments/:id`: appointment details
-- `PATCH /api/appointments/:id/status`: appointment status transition
-- `POST /api/doctors`: admin-created doctor account
-- `GET /api/admin/stats`: administrator statistics
-- `GET /api/admin/users`: administrator users
-- `GET /api/admin/appointments`: administrator appointments
+- `POST /api/auth/register`: Public patient registration
+- `POST /api/auth/login`: Login for any account role
+- `GET/PATCH /api/protected/me`: Patient profile
+- `GET /api/doctors`: Searchable and paginated doctors
+- `GET /api/doctors/:id`: Doctor profile
+- `PATCH /api/doctors/profile`: Doctor profile update
+- `POST /api/appointments`: Patient appointment booking
+- `GET /api/appointments/my`: Patient appointments
+- `GET /api/appointments/doctor`: Doctor appointments
+- `GET /api/appointments/:id`: Appointment details
+- `PATCH /api/appointments/:id/status`: Appointment status transition
+- `POST /api/doctors`: Admin-created doctor account
+- `GET /api/admin/stats`: Administrator statistics
+- `GET /api/admin/users`: Administrator users
+- `GET /api/admin/appointments`: Administrator appointments
 
-All protected routes require `Authorization: Bearer <JWT>`.
+All protected routes require:
 
-## Production
+```http
+Authorization: Bearer <JWT>
+```
 
-The repository includes a root `vercel.json` for Vercel Services, with `client/` and `server/` as the frontend and backend service roots. `client/vercel.json` and `server/vercel.json` remain as rollback configurations for separately rooted Vercel projects; the Services project must use the repository root.
+## Production Deployment
 
-Configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` as server-side environment variables in Vercel. `CLIENT_URL` must match the production origin serving both services. The frontend calls the backend at same-origin `/api`; no production `VITE_API_URL` is needed.
+CareFlow is deployed using **Vercel Services**, with the frontend and backend configured in a single Vercel project.
 
-## Validation status
+**Live Application:** https://careflow-one-gamma.vercel.app/
+
+The repository includes a root-level `vercel.json` for the Services configuration. The repository root should be used for this deployment.
+
+Configure the following as server-side environment variables in Vercel:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `CLIENT_URL`
+
+The `CLIENT_URL` value must match the production application origin:
+
+```text
+https://careflow-one-gamma.vercel.app
+```
+
+The frontend communicates with the backend through the same-origin `/api` path. A production `VITE_API_URL` is not required.
+
+## Validation Status
 
 - Frontend production build: passing
 - Frontend ESLint: passing
-- Backend JavaScript syntax: passing
-- MongoDB Atlas runtime connection: was verified in a prior session; not retested for this local-only change
-- Database integration suite: passed in a prior session; not rerun because it writes synthetic records to the existing database
-- Mongo connection cache retry/reuse: passing with mocked Mongoose connection tests
-- Health endpoint without database: passing with a mocked failing database connector
-- Frontend production bundle uses same-origin `/api` and excludes localhost API fallback
-- Vercel Services configuration: JSON and local route-mapping checks pass; Vercel CLI validation could not resolve the existing project in its current scope
-- Vercel Services deployment and live verification: not performed
+- Backend JavaScript syntax checks: passing
+- Frontend route availability: checked through Vite preview
+- MongoDB Atlas runtime connection: verified in a prior session
+- Database integration tests: passed in a prior session; not rerun for the latest local changes
+- MongoDB connection cache and retry behavior: tested with mocked Mongoose connection tests
+- Health endpoint: tested with a mocked failing database connector
+- Production frontend bundle: checked for same-origin `/api` configuration
+- Vercel Services configuration: local JSON and route-mapping checks passed
+- Live Vercel deployment: https://careflow-one-gamma.vercel.app/
 
-Frontend deployment:
+## Known Limitations
 
-- Existing separate Vercel project: https://client-seven-eta-it3jwbp7bh.vercel.app
-
-Backend deployment:
-
-- Existing separate Vercel project: https://careflow-api-bice.vercel.app
-- The Services configuration in this repository has not been deployed; existing projects are retained as rollback options.
-
-GitHub is the source for both Vercel projects. Production environment variables are stored in Vercel, not in the repository.
-
-## Known limitations
-
-- Production API access still requires correct Vercel environment configuration and MongoDB Atlas network access.
+- Production API functionality depends on correct Vercel environment configuration and MongoDB Atlas network access.
 - Password reset is not implemented.
 - Medical records remain outside the current operational scope.
+- CareFlow is a demonstration project and should not be used to store real patient information.
+
+## Author
+
+**Sumatra Pal**
+
+- GitHub: https://github.com/Sumatrapal
+- Portfolio: https://portfolio-rho-six-8nh7yhde78.vercel.app/
+
+---
+
+CareFlow — Building a connected healthcare management experience.
